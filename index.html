@@ -12,14 +12,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;cursor:pointer}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;max-width:1120px;margin:0 auto;padding:40px max(5vw,16px,env(safe-area-inset-right,0px)) 40px max(5vw,16px,env(safe-area-inset-left,0px));align-items:start}
-.info h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
-.info p{color:var(--mut);margin:0 0 16px;max-width:52ch}
-.info h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:28px 0 12px}
-.feat{margin:0;max-width:60ch}.feat dt{font-weight:600}.feat dd{margin:2px 0 14px;color:var(--mut)}
-.info .note{font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
-.jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
-.jump button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13px}
+.wrap{min-height:100svh;display:grid;place-items:center;padding:40px 16px}
 .phone{width:390px;height:800px;border-radius:44px;background:var(--panel);border:10px solid #111;box-shadow:0 20px 50px -20px rgba(0,0,0,.35);position:relative;overflow:hidden;display:flex;flex-direction:column}
 .status{display:flex;justify-content:space-between;padding:12px 24px 4px;font-size:13px;font-weight:600}
 .view{flex:1;overflow-y:auto;padding:4px 16px 16px;position:relative}
@@ -77,29 +70,10 @@ label{font-size:13px;color:var(--mut);display:block;margin-top:8px}
 .log{font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)}
 .log span{color:var(--mut)}
 .empty{text-align:center;color:var(--mut);padding:40px 0}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:24px}.info h1{font-size:32px}}
-@media(max-width:480px){.wrap{padding:0}.info{display:none}.phone{width:100%;height:100svh;border:0;border-radius:0;box-shadow:none}}
+@media(max-width:480px){.wrap{padding:0;display:block}.phone{width:100%;height:100svh;border:0;border-radius:0;box-shadow:none}}
 </style>
 
 <div class="wrap">
- <section class="info">
-  <h1>Visto</h1>
-  <p>Aprobaciones corporativas desde el teléfono. Visto reúne en una sola bandeja las solicitudes de SAP S/4HANA, Concur y SuccessFactors, con el contexto necesario para decidir sin abrir cada sistema. Cada decisión se confirma contra el sistema de origen.</p>
-  <h2>Funcionalidades</h2>
-  <dl class="feat">
-   <dt>Bandeja unificada</dt><dd>Solicitudes de SAP S/4HANA, Concur y SuccessFactors en una sola lista, ordenadas por vencimiento, con filtros por tipo y búsqueda por solicitante, ID o detalle.</dd>
-   <dt>Ficha de solicitud</dt><dd>Monto, centro de costo, proveedor, presupuesto disponible, historial y adjuntos. Al aprobar, el estado pasa de “Enviando” a “Confirmado” cuando responde el sistema de origen.</dd>
-   <dt>Rechazo con motivo</dt><dd>El rechazo exige un motivo de al menos 10 caracteres, que se registra junto con la decisión.</dd>
-   <dt>Aprobación en lote</dt><dd>Las solicitudes bajo USD 1.000 se pueden aprobar juntas, con 10 segundos para deshacer.</dd>
-   <dt>Manejo de fallas</dt><dd>Si el sistema de origen no confirma una decisión, la solicitud queda marcada y ofrece reintentar.</dd>
-   <dt>Delegación temporal</dt><dd>Desde Ajustes se asigna un delegado hasta una fecha para cubrir ausencias.</dd>
-   <dt>Mis solicitudes</dt><dd>Vista del solicitante con el paso actual de cada flujo, el aprobador pendiente y los días de espera.</dd>
-   <dt>Traza</dt><dd>Registro de cada acción con usuario, sistema y hora, para auditoría.</dd>
-  </dl>
-  <h2>Ver en la app</h2>
-  <div class="jump" id="jump"></div>
-  <div class="note">Entorno de demostración con datos de ejemplo. Recarga la página para reiniciar.</div>
- </section>
  <div class="phone" id="phone">
   <div class="status"><span>9:41</span><span>Visto · Entra ID</span></div>
   <div class="view" id="view"></div>
@@ -228,8 +202,6 @@ document.addEventListener('input',e=>{
  if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(p,p)}
  if(e.target.id==='cm'){const n=e.target.value.trim().length;$('cnt').textContent=n+' / 10';$('okRej').disabled=n<10}
 });
-const J=[['Bandeja','bandeja'],['Ficha','ficha:OC-4500'],['Rechazo','rej:OC-4519'],['Lote','lote'],['Falla y reintento','err'],['Mis solicitudes','mis'],['Traza','traza'],['Delegación','ajustes']];
-$('jump').innerHTML=J.map(([l,k])=>`<button data-j="${k}">${l}</button>`).join('');
 function go(k){
  S.sheet=null;
  if(k.startsWith('ficha:')){S.cur=k.slice(6);S.view='ficha'}
@@ -240,7 +212,6 @@ function go(k){
  else S.view=k;
  render();
 }
-document.getElementById('jump').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)go(b.dataset.j)});
 const h=location.hash.slice(1);h?go(decodeURIComponent(h)):render();
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k)go(decodeURIComponent(k))});
 }
