@@ -15,7 +15,8 @@ button{font:inherit;cursor:pointer}
 .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;max-width:1120px;margin:0 auto;padding:40px max(5vw,16px,env(safe-area-inset-right,0px)) 40px max(5vw,16px,env(safe-area-inset-left,0px));align-items:start}
 .info h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
 .info p{color:var(--mut);margin:0 0 16px;max-width:52ch}
-.info ol{padding-left:20px;margin:0 0 20px}.info li{margin-bottom:8px}
+.info h2{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:28px 0 12px}
+.feat{margin:0;max-width:60ch}.feat dt{font-weight:600}.feat dd{margin:2px 0 14px;color:var(--mut)}
 .info .note{font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
 .jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
 .jump button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13px}
@@ -84,13 +85,18 @@ label{font-size:13px;color:var(--mut);display:block;margin-top:8px}
  <section class="info">
   <h1>Visto</h1>
   <p>Aprobaciones corporativas desde el teléfono. Visto reúne en una sola bandeja las solicitudes de SAP S/4HANA, Concur y SuccessFactors, con el contexto necesario para decidir sin abrir cada sistema. Cada decisión se confirma contra el sistema de origen.</p>
-  <ol>
-   <li>Abre la solicitud que vence hoy y apruébala: verás “Enviando → Confirmado”.</li>
-   <li>Rechaza otra: el botón se habilita solo con 10 caracteres o más.</li>
-   <li>Marca gastos bajo USD 1.000 y apruébalos en lote; usa Deshacer antes de 10 s.</li>
-   <li>Abre la OC 4512: el origen no confirma y aparece Reintentar.</li>
-   <li>Configura una delegación en Ajustes y revisa Traza y Mis solicitudes.</li>
-  </ol>
+  <h2>Funcionalidades</h2>
+  <dl class="feat">
+   <dt>Bandeja unificada</dt><dd>Solicitudes de SAP S/4HANA, Concur y SuccessFactors en una sola lista, ordenadas por vencimiento, con filtros por tipo y búsqueda por solicitante, ID o detalle.</dd>
+   <dt>Ficha de solicitud</dt><dd>Monto, centro de costo, proveedor, presupuesto disponible, historial y adjuntos. Al aprobar, el estado pasa de “Enviando” a “Confirmado” cuando responde el sistema de origen.</dd>
+   <dt>Rechazo con motivo</dt><dd>El rechazo exige un motivo de al menos 10 caracteres, que se registra junto con la decisión.</dd>
+   <dt>Aprobación en lote</dt><dd>Las solicitudes bajo USD 1.000 se pueden aprobar juntas, con 10 segundos para deshacer.</dd>
+   <dt>Manejo de fallas</dt><dd>Si el sistema de origen no confirma una decisión, la solicitud queda marcada y ofrece reintentar.</dd>
+   <dt>Delegación temporal</dt><dd>Desde Ajustes se asigna un delegado hasta una fecha para cubrir ausencias.</dd>
+   <dt>Mis solicitudes</dt><dd>Vista del solicitante con el paso actual de cada flujo, el aprobador pendiente y los días de espera.</dd>
+   <dt>Traza</dt><dd>Registro de cada acción con usuario, sistema y hora, para auditoría.</dd>
+  </dl>
+  <h2>Ver en la app</h2>
   <div class="jump" id="jump"></div>
   <div class="note">Entorno de demostración con datos de ejemplo. Recarga la página para reiniciar.</div>
  </section>
