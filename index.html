@@ -1,0 +1,245 @@
+<title>Hub de Aprobaciones</title>
+<meta name="claude:search" content="Prototipo funcional de una aplicación móvil de aprobaciones corporativas. Muestra una bandeja unificada de solicitudes de varios sistemas, una ficha de contexto para aprobar o rechazar, aprobación en lote con deshacer, delegación temporal, vista del solicitante y registro de trazabilidad. Se ve como un teléfono con una app real, junto a un panel de instrucciones.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: un producto corporativo que se ve terminado
+   IDEA una app móvil real de aprobaciones, en su teléfono
+   PICTURE el teléfono con la app viva, ocupando el centro
+   COLOUR blanco, tinta casi negra, verde corporativo #1F4D3A, ámbar #C9821A para urgencia y alerta
+   TYPE Inter en todo
+   LAYOUT laptop: panel de instrucciones a la izquierda, teléfono a la derecha; teléfono: la app a pantalla completa */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#0c1210);--panel:light-dark(#fff,#151d1a);--ink:light-dark(#16201c,#e8efeb);--mut:light-dark(#5d6b65,#9aaba3);--line:light-dark(#dfe5e2,#26322d);--g:light-dark(#1F4D3A,#7fc4a2);--gi:light-dark(#fff,#0c1210);--soft:light-dark(#edf3ef,#1b2a24);--am:light-dark(#b8740f,#e9a948);--amt:light-dark(#fbf0dc,#2b2111);--rd:light-dark(#b3261e,#f2a29c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;max-width:1120px;margin:0 auto;padding:40px max(5vw,16px,env(safe-area-inset-right,0px)) 40px max(5vw,16px,env(safe-area-inset-left,0px));align-items:start}
+.info h1{font-size:40px;line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+.info p{color:var(--mut);margin:0 0 16px;max-width:52ch}
+.info ol{padding-left:20px;margin:0 0 20px}.info li{margin-bottom:8px}
+.info .note{font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:12px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.jump button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13px}
+.phone{width:390px;height:800px;border-radius:44px;background:var(--panel);border:10px solid #111;box-shadow:0 20px 50px -20px rgba(0,0,0,.35);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;padding:12px 24px 4px;font-size:13px;font-weight:600}
+.view{flex:1;overflow-y:auto;padding:4px 16px 16px;position:relative}
+.top{display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px}
+.top h2{font-size:24px;margin:0;letter-spacing:-.01em}
+.back{border:0;background:none;color:var(--g);padding:8px 0;font-weight:600}
+.summary{background:var(--g);color:var(--gi);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.summary b{display:block;font-size:20px}
+.summary span{font-size:13px;opacity:.85}
+.deleg{background:var(--amt);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.chip.on{background:var(--g);color:var(--gi);border-color:var(--g)}
+.search{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);margin-bottom:10px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1px solid transparent}
+.item.urg{background:var(--amt)}
+.item .tag{font-size:12px;color:var(--mut)}
+.item .t{font-weight:600}
+.item .m{font-size:13px}
+.item .v{font-size:12px;color:var(--mut);text-align:right;white-space:nowrap}
+.item.urg .v{color:var(--am);font-weight:700}
+.item .st{font-size:11px;font-weight:600;color:var(--g)}
+.item .st.err{color:var(--rd)}
+.ck{width:22px;height:22px;accent-color:var(--g)}
+.ck:disabled{opacity:.3}
+.open{border:0;background:none;text-align:left;padding:0;color:inherit}
+.primary{width:100%;border:0;background:var(--g);color:var(--gi);border-radius:12px;padding:14px;font-weight:700;font-size:15px}
+.primary:disabled{opacity:.4;cursor:default}
+.ghost{width:100%;border:1.5px solid var(--am);background:transparent;color:var(--am);border-radius:12px;padding:13px;font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv span{color:var(--mut)}.kv b{text-align:right}
+.ctx{background:var(--soft);border-radius:12px;padding:12px;margin:12px 0;font-size:13px}
+.ctx b{display:block;font-size:14px}
+.due{color:var(--am);font-weight:700;font-size:13px}
+.stbox{border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px;background:var(--amt)}
+.stbox.ok{background:var(--soft);color:var(--g);font-weight:600}
+.stbox.err{background:color-mix(in srgb,var(--rd) 14%,transparent);color:var(--rd);font-weight:600}
+.link{border:0;background:none;color:var(--g);padding:6px 0;font-size:14px}
+.sheet{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;z-index:5}
+.sheet .in{background:var(--panel);width:100%;border-radius:20px 20px 0 0;padding:20px 16px 24px}
+.sheet h3{margin:0 0 8px;font-size:18px}
+textarea,.field{width:100%;font:16px Inter,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);margin:6px 0}
+.hint{font-size:12px;color:var(--mut);margin-bottom:12px}
+label{font-size:13px;color:var(--mut);display:block;margin-top:8px}
+.toast{position:absolute;left:16px;right:16px;bottom:76px;background:#16201c;color:#fff;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;z-index:6}
+.toast button{border:0;background:none;color:#9fe0bd;font-weight:700}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:6px 4px 14px}
+.nav button{border:0;background:none;color:var(--mut);font-size:11px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button.on{color:var(--g);font-weight:700}
+.nav i{font-style:normal;font-size:18px;line-height:1}
+.steps{display:flex;gap:4px;margin:8px 0}
+.steps div{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.steps div.d{background:var(--g)}
+.log{font-size:13px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log span{color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:40px 0}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr);gap:24px}.info h1{font-size:32px}}
+@media(max-width:480px){.wrap{padding:0}.info{display:none}.phone{width:100%;height:100svh;border:0;border-radius:0;box-shadow:none}}
+</style>
+
+<div class="wrap">
+ <section class="info">
+  <h1>Hub de Aprobaciones</h1>
+  <p>Prototipo funcional del MVP. Integra solicitudes simuladas de SAP S/4HANA, Concur y SuccessFactors en una bandeja única. Las decisiones se ejecutan contra un origen simulado con confirmación asíncrona.</p>
+  <ol>
+   <li>Abre la solicitud que vence hoy y apruébala: verás “Enviando → Confirmado”.</li>
+   <li>Rechaza otra: el botón se habilita solo con 10 caracteres o más.</li>
+   <li>Marca gastos bajo USD 1.000 y apruébalos en lote; usa Deshacer antes de 10 s.</li>
+   <li>Abre la OC 4512: el origen no confirma y aparece Reintentar.</li>
+   <li>Configura una delegación en Ajustes y revisa Traza y Mis solicitudes.</li>
+  </ol>
+  <div class="jump" id="jump"></div>
+  <div class="note">Datos de ejemplo. El estado vive en la sesión: recarga para volver al inicio.</div>
+ </section>
+ <div class="phone" id="phone">
+  <div class="status"><span>9:41</span><span>Hub · Entra ID</span></div>
+  <div class="view" id="view"></div>
+  <nav class="nav" id="nav"></nav>
+ </div>
+</div>
+
+<script>
+{
+const UMBRAL=1000;
+const S={view:'bandeja',filtro:'Todas',q:'',sel:new Set(),cur:null,sheet:null,toast:null,deleg:null,log:[],role:'aprobador'};
+const R=[
+ {id:'OC-4500',tipo:'Compra',sis:'SAP S/4HANA',t:'Insumos planta',sol:'M. Rojas · Abastecimiento',monto:12400,cc:'Planta · Mantención',prov:'Proveedor Industrial S.A.',vence:0,hora:'18:00',adj:'Cotizacion.pdf',pres:48000,hist:'Últimas 3 OC a este proveedor: aprobadas'},
+ {id:'SF-2210',tipo:'Persona',sis:'SuccessFactors',t:'Contratación analista de datos',sol:'P. Soto · Personas',monto:0,cc:'TI · Datos',prov:'—',vence:0,hora:'20:00',adj:'Perfil_cargo.pdf',pres:null,hist:'Vacante aprobada en presupuesto anual'},
+ {id:'OC-4512',tipo:'Compra',sis:'SAP S/4HANA',t:'Repuestos bomba hidráulica',sol:'J. Pérez · Mantención',monto:3850,cc:'Planta · Mantención',prov:'Hidráulica Sur Ltda.',vence:1,hora:'12:00',adj:'OC_4512.pdf',pres:48000,hist:'Primera compra a este proveedor',falla:true},
+ {id:'GT-881',tipo:'Gasto',sis:'Concur',t:'Viaje a terreno',sol:'C. Muñoz · Operaciones',monto:180,cc:'Operaciones',prov:'—',vence:3,hora:'',adj:'Boletas.pdf',pres:6000,hist:'Dentro de política de viajes'},
+ {id:'GT-884',tipo:'Gasto',sis:'Concur',t:'Almuerzo de equipo',sol:'A. Vera · Finanzas',monto:95,cc:'Finanzas',prov:'—',vence:4,hora:'',adj:'Boleta.pdf',pres:6000,hist:'Dentro de política de representación'},
+ {id:'OC-4519',tipo:'Compra',sis:'SAP S/4HANA',t:'Repuestos mantención',sol:'J. Pérez · Mantención',monto:640,cc:'Planta · Mantención',prov:'Rodamientos del Sur',vence:5,hora:'',adj:'OC_4519.pdf',pres:48000,hist:'Últimas 5 OC: aprobadas'},
+ {id:'GT-890',tipo:'Gasto',sis:'Concur',t:'Capacitación online',sol:'L. Díaz · TI',monto:420,cc:'TI',prov:'—',vence:6,hora:'',adj:'Factura.pdf',pres:6000,hist:'Plan de capacitación aprobado'},
+ {id:'SF-2214',tipo:'Persona',sis:'SuccessFactors',t:'Bono por desempeño',sol:'P. Soto · Personas',monto:2500,cc:'Finanzas',prov:'—',vence:7,hora:'',adj:'Evaluacion.pdf',pres:null,hist:'Evaluación anual: destacado'}
+].map(r=>({...r,estado:'pendiente'}));
+const MIS=[{id:'OC-4475',t:'Notebooks equipo de datos',paso:2,pasos:3,apr:'Gerente de Finanzas',dias:2,estado:'En aprobación'},{id:'GT-860',t:'Viaje a Concepción',paso:3,pasos:3,apr:'—',dias:0,estado:'Aprobado'},{id:'SF-2190',t:'Reemplazo por vacaciones',paso:1,pasos:2,apr:'Gerente de Personas',dias:4,estado:'En aprobación'}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>n?'USD '+n.toLocaleString('es-CL'):'Sin monto';
+const venceTxt=r=>r.vence===0?'Vence hoy '+r.hora:r.vence===1?'Vence mañana':r.vence+' días';
+const now=()=>new Date().toLocaleString('es-CL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const $=id=>document.getElementById(id);
+const pend=()=>R.filter(r=>r.estado!=='aprobado'&&r.estado!=='rechazado');
+const stTxt=r=>r.estado==='enviando'?'<div class="st">Enviando a '+esc(r.sis.split(' ')[0])+'…</div>':r.estado==='error'?'<div class="st err">Pendiente de sincronizar</div>':'';
+
+function bandeja(){
+ let L=pend().filter(r=>(S.filtro==='Todas'||r.tipo===S.filtro)&&(r.t+r.id+r.sol).toLowerCase().includes(S.q.toLowerCase())).sort((a,b)=>a.vence-b.vence);
+ const hoy=pend().filter(r=>r.vence===0).length;
+ const selR=R.filter(r=>S.sel.has(r.id));const tot=selR.reduce((a,r)=>a+r.monto,0);
+ return `<div class="top"><h2>Pendientes</h2></div>
+ ${S.deleg?`<div class="deleg">Delegación activa a ${esc(S.deleg.a)} hasta ${esc(S.deleg.h)}</div>`:''}
+ <div class="summary"><b>${pend().length} solicitudes · ${hoy} vencen hoy</b><span>SAP S/4HANA · Concur · SuccessFactors</span></div>
+ <div class="chips">${['Todas','Compra','Gasto','Persona'].map(c=>`<button class="chip ${S.filtro===c?'on':''}" data-f="${c}">${c==='Todas'?c:c+'s'}</button>`).join('')}</div>
+ <input class="search" id="q" placeholder="Buscar por solicitante, ID o detalle" value="${esc(S.q)}">
+ ${L.length?L.map(r=>`<div class="item ${r.vence===0?'urg':''}">
+  <input type="checkbox" class="ck" data-c="${r.id}" ${S.sel.has(r.id)?'checked':''} ${r.monto>0&&r.monto<UMBRAL&&r.estado==='pendiente'?'':'disabled title="Solo bajo USD 1.000 se aprueba en lote"'} aria-label="Seleccionar ${r.id}">
+  <button class="open" data-o="${r.id}"><div class="tag">${r.tipo} · ${esc(r.sis)}</div><div class="t">${esc(r.t)}</div><div class="m">${usd(r.monto)}</div>${stTxt(r)}</button>
+  <div class="v">${venceTxt(r)}</div></div>`).join(''):'<div class="empty">No hay solicitudes con este filtro.</div>'}
+ <div style="height:8px"></div>
+ <button class="primary" id="lote" ${selR.length?'':'disabled'}>${selR.length?`Aprobar ${selR.length} seleccionadas · ${usd(tot)}`:'Selecciona gastos bajo USD 1.000 para lote'}</button>`;
+}
+function ficha(){
+ const r=R.find(x=>x.id===S.cur);if(!r)return bandeja();
+ const st=r.estado==='enviando'?`<div class="stbox">Enviando → esperando confirmación de ${esc(r.sis)}</div>`:r.estado==='aprobado'||r.estado==='rechazado'?`<div class="stbox ok">${r.estado==='aprobado'?'Aprobada':'Rechazada'} · Confirmado en ${esc(r.sis)}</div>`:r.estado==='error'?`<div class="stbox err">${esc(r.sis)} no confirmó en 60 s. Quedó pendiente de sincronizar.</div><div style="height:8px"></div><button class="primary" id="retry">Reintentar envío</button>`:'';
+ const act=r.estado==='pendiente'?`<div class="row2" style="margin-top:14px"><button class="ghost" id="rej">Rechazar</button><button class="primary" id="apr">Aprobar</button></div>`:'';
+ return `<button class="back" data-v="bandeja">‹ Pendientes</button>
+ <h2 style="margin:4px 0 2px;font-size:22px">${r.tipo} · ${esc(r.id)}</h2>
+ <div class="due">${esc(r.sis)} · ${venceTxt(r)}</div>
+ <div style="margin-top:10px">${[['Detalle',r.t],['Solicitante',r.sol],['Monto',usd(r.monto)],['Centro de costo',r.cc],['Proveedor',r.prov],['Adjunto',r.adj]].map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+ <div class="ctx">${r.pres?`<b>Presupuesto disponible: ${usd(r.pres)}</b>`:'<b>Sin impacto en presupuesto operacional</b>'}${esc(r.hist)}</div>
+ <button class="link">Ver en sistema origen ↗</button>${st}${act}`;
+}
+function mis(){
+ return `<div class="top"><h2>Mis solicitudes</h2></div><p style="color:var(--mut);font-size:13px;margin-top:-6px">Vista del solicitante</p>
+ ${MIS.map(m=>`<div class="item" style="grid-template-columns:1fr"><div><div class="tag">${esc(m.id)} · ${esc(m.estado)}</div><div class="t">${esc(m.t)}</div>
+ <div class="steps">${Array.from({length:m.pasos},(_,i)=>`<div class="${i<m.paso?'d':''}"></div>`).join('')}</div>
+ <div class="m">Paso ${m.paso} de ${m.pasos}${m.estado==='Aprobado'?' · completado':` · con ${esc(m.apr)} · ${m.dias} días en espera`}</div></div></div>`).join('')}`;
+}
+function traza(){
+ return `<div class="top"><h2>Traza</h2></div><p style="color:var(--mut);font-size:13px;margin-top:-6px">Registro inmutable de decisiones</p>
+ ${S.log.length?S.log.map(l=>`<div class="log"><b>${esc(l.acc)} ${esc(l.id)}</b> · ${esc(l.sis)}<br><span>${esc(l.f)} · ${esc(l.u)} · canal móvil${l.c?' · “'+esc(l.c)+'”':''}</span></div>`).join(''):'<div class="empty">Aún no hay decisiones. Aprueba o rechaza una solicitud.</div>'}`;
+}
+function ajustes(){
+ return `<div class="top"><h2>Ajustes</h2></div><h3 style="font-size:16px;margin:0">Delegación temporal</h3>
+ <p class="hint">Mientras dure, tus nuevas solicitudes llegan al delegado y la traza registra “en nombre de”.</p>
+ <label for="dA">Delegado</label><select class="field" id="dA"><option>R. Fuentes · Subgerente de Finanzas</option><option>V. Lagos · Jefa de Control de Gestión</option></select>
+ <div class="row2"><div><label for="dD">Desde</label><input class="field" id="dD" type="date" value="2026-12-21"></div><div><label for="dH">Hasta</label><input class="field" id="dH" type="date" value="2027-01-04"></div></div>
+ <div style="height:10px"></div><button class="primary" id="saveD">${S.deleg?'Actualizar delegación':'Activar delegación'}</button>
+ ${S.deleg?`<div class="stbox ok">Activa: ${esc(S.deleg.a)} hasta ${esc(S.deleg.h)}</div><button class="link" id="endD">Terminar delegación</button>`:''}`;
+}
+function sheet(){
+ if(S.sheet==='rej')return `<div class="sheet"><div class="in"><h3>Rechazar ${esc(S.cur)}</h3><div class="hint">El comentario llega al solicitante. Mínimo 10 caracteres.</div>
+ <textarea id="cm" rows="3" placeholder="Ej.: falta la segunda cotización"></textarea><div class="hint" id="cnt">0 / 10</div>
+ <div class="row2"><button class="ghost" style="border-color:var(--line);color:var(--ink)" id="cx">Cancelar</button><button class="primary" id="okRej" disabled>Confirmar rechazo</button></div></div></div>`;
+ if(S.sheet==='lote'){const L=R.filter(r=>S.sel.has(r.id));return `<div class="sheet"><div class="in"><h3>Aprobar ${L.length} solicitudes</h3>
+ ${L.map(r=>`<div class="kv"><span>${esc(r.t)}</span><b>${usd(r.monto)}</b></div>`).join('')}
+ <div class="kv"><span><b style="color:var(--ink)">Total</b></span><b>${usd(L.reduce((a,r)=>a+r.monto,0))}</b></div>
+ <div class="hint" style="margin-top:8px">Tendrás 10 segundos para deshacer antes del envío al origen.</div>
+ <div class="row2"><button class="ghost" style="border-color:var(--line);color:var(--ink)" id="cx">Cancelar</button><button class="primary" id="okLote">Confirmar</button></div></div></div>`}
+ return '';
+}
+function navR(){
+ const it=[['bandeja','▤','Bandeja'],['mis','◷','Mis solicitudes'],['traza','☰','Traza'],['ajustes','⚙','Ajustes']];
+ $('nav').innerHTML=it.map(([v,i,l])=>`<button class="${S.view===v||(S.view==='ficha'&&v==='bandeja')?'on':''}" data-v="${v}"><i>${i}</i>${l}</button>`).join('');
+}
+function render(){
+ const v=S.view;$('view').innerHTML=(v==='ficha'?ficha():v==='mis'?mis():v==='traza'?traza():v==='ajustes'?ajustes():bandeja())+sheet()+(S.toast?`<div class="toast"><span>${esc(S.toast.t)}</span>${S.toast.undo?'<button id="undo">Deshacer</button>':''}</div>`:'');
+ navR();
+}
+function decidir(r,acc,c){
+ r.estado='enviando';render();
+ setTimeout(()=>{
+  if(r.falla&&!r.reint){r.estado='error';r.reint=true;}
+  else{r.estado=acc;S.log.unshift({acc:acc==='aprobado'?'Aprobó':'Rechazó',id:r.id,sis:r.sis,f:now(),u:S.deleg?'Felipe O. (en nombre de)':'Felipe O.',c});}
+  render();
+ },1600);
+}
+let undoT=null;
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,input');if(!t)return;
+ if(t.dataset.v){S.view=t.dataset.v;S.sheet=null;render();return}
+ if(t.dataset.f){S.filtro=t.dataset.f;render();return}
+ if(t.dataset.o){S.cur=t.dataset.o;S.view='ficha';render();return}
+ if(t.dataset.c){t.checked?S.sel.add(t.dataset.c):S.sel.delete(t.dataset.c);render();return}
+ const r=R.find(x=>x.id===S.cur);
+ switch(t.id){
+  case 'apr':decidir(r,'aprobado');break;
+  case 'rej':S.sheet='rej';render();$('cm').focus();break;
+  case 'retry':decidir(r,'aprobado');break;
+  case 'cx':S.sheet=null;render();break;
+  case 'okRej':{const c=$('cm').value.trim();S.sheet=null;decidir(r,'rechazado',c);break}
+  case 'lote':S.sheet='lote';render();break;
+  case 'okLote':{const ids=[...S.sel];ids.forEach(id=>R.find(x=>x.id===id).estado='en lote');S.sel.clear();S.sheet=null;S.toast={t:ids.length+' solicitudes se enviarán en 10 s',undo:true,ids};render();
+   clearTimeout(undoT);undoT=setTimeout(()=>{ids.forEach(id=>{const x=R.find(y=>y.id===id);x.estado='aprobado';S.log.unshift({acc:'Aprobó (lote)',id,sis:x.sis,f:now(),u:'Felipe O.'})});S.toast={t:'Lote confirmado en Concur y SAP'};render();setTimeout(()=>{S.toast=null;render()},2500)},10000);break}
+  case 'undo':clearTimeout(undoT);S.toast.ids.forEach(id=>R.find(x=>x.id===id).estado='pendiente');S.toast={t:'Lote cancelado; nada se envió'};render();setTimeout(()=>{S.toast=null;render()},2000);break;
+  case 'saveD':S.deleg={a:$('dA').value.split(' · ')[0],h:$('dH').value.split('-').reverse().join('-')};S.log.unshift({acc:'Delegó a '+S.deleg.a,id:'',sis:'Hub',f:now(),u:'Felipe O.'});render();break;
+  case 'endD':S.deleg=null;render();break;
+ }
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(p,p)}
+ if(e.target.id==='cm'){const n=e.target.value.trim().length;$('cnt').textContent=n+' / 10';$('okRej').disabled=n<10}
+});
+const J=[['Bandeja','bandeja'],['Ficha','ficha:OC-4500'],['Rechazo','rej:OC-4519'],['Lote','lote'],['Falla y reintento','err'],['Mis solicitudes','mis'],['Traza','traza'],['Delegación','ajustes']];
+$('jump').innerHTML=J.map(([l,k])=>`<button data-j="${k}">${l}</button>`).join('');
+function go(k){
+ S.sheet=null;
+ if(k.startsWith('ficha:')){S.cur=k.slice(6);S.view='ficha'}
+ else if(k.startsWith('rej:')){S.cur=k.slice(4);S.view='ficha';S.sheet='rej'}
+ else if(k==='lote'){S.view='bandeja';S.sel=new Set(['GT-881','GT-884','OC-4519']);S.sheet='lote'}
+ else if(k==='err'){const r=R.find(x=>x.id==='OC-4512');r.estado='error';r.reint=true;S.cur='OC-4512';S.view='ficha'}
+ else if(k==='traza'){if(!S.log.length)S.log=[{acc:'Aprobó',id:'OC-4500',sis:'SAP S/4HANA',f:now(),u:'Felipe O.'},{acc:'Rechazó',id:'GT-890',sis:'Concur',f:now(),u:'Felipe O.',c:'Falta orden de compra del curso'}];S.view='traza'}
+ else S.view=k;
+ render();
+}
+document.getElementById('jump').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)go(b.dataset.j)});
+const h=location.hash.slice(1);h?go(decodeURIComponent(h)):render();
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(k)go(decodeURIComponent(k))});
+}
+</script>
