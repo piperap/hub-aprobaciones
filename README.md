@@ -12,7 +12,6 @@ Aplicación móvil de aprobaciones corporativas. Reúne en una sola bandeja las 
 - Delegación temporal de aprobaciones.
 - Vista "Mis solicitudes" con el avance de cada flujo.
 - Registro de trazabilidad de todas las acciones.
-- Tema claro y oscuro.
 
 ## Ejecución
 
