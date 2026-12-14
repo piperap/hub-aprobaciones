@@ -1,15 +1,11 @@
-<title>Hub de Aprobaciones</title>
-<meta name="claude:search" content="Prototipo funcional de una aplicación móvil de aprobaciones corporativas. Muestra una bandeja unificada de solicitudes de varios sistemas, una ficha de contexto para aprobar o rechazar, aprobación en lote con deshacer, delegación temporal, vista del solicitante y registro de trazabilidad. Se ve como un teléfono con una app real, junto a un panel de instrucciones.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visto · Aprobaciones corporativas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: un producto corporativo que se ve terminado
-   IDEA una app móvil real de aprobaciones, en su teléfono
-   PICTURE el teléfono con la app viva, ocupando el centro
-   COLOUR blanco, tinta casi negra, verde corporativo #1F4D3A, ámbar #C9821A para urgencia y alerta
-   TYPE Inter en todo
-   LAYOUT laptop: panel de instrucciones a la izquierda, teléfono a la derecha; teléfono: la app a pantalla completa */
 :root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#0c1210);--panel:light-dark(#fff,#151d1a);--ink:light-dark(#16201c,#e8efeb);--mut:light-dark(#5d6b65,#9aaba3);--line:light-dark(#dfe5e2,#26322d);--g:light-dark(#1F4D3A,#7fc4a2);--gi:light-dark(#fff,#0c1210);--soft:light-dark(#edf3ef,#1b2a24);--am:light-dark(#b8740f,#e9a948);--amt:light-dark(#fbf0dc,#2b2111);--rd:light-dark(#b3261e,#f2a29c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -86,8 +82,8 @@ label{font-size:13px;color:var(--mut);display:block;margin-top:8px}
 
 <div class="wrap">
  <section class="info">
-  <h1>Hub de Aprobaciones</h1>
-  <p>Prototipo funcional del MVP. Integra solicitudes simuladas de SAP S/4HANA, Concur y SuccessFactors en una bandeja única. Las decisiones se ejecutan contra un origen simulado con confirmación asíncrona.</p>
+  <h1>Visto</h1>
+  <p>Aprobaciones corporativas desde el teléfono. Visto reúne en una sola bandeja las solicitudes de SAP S/4HANA, Concur y SuccessFactors, con el contexto necesario para decidir sin abrir cada sistema. Cada decisión se confirma contra el sistema de origen.</p>
   <ol>
    <li>Abre la solicitud que vence hoy y apruébala: verás “Enviando → Confirmado”.</li>
    <li>Rechaza otra: el botón se habilita solo con 10 caracteres o más.</li>
@@ -96,10 +92,10 @@ label{font-size:13px;color:var(--mut);display:block;margin-top:8px}
    <li>Configura una delegación en Ajustes y revisa Traza y Mis solicitudes.</li>
   </ol>
   <div class="jump" id="jump"></div>
-  <div class="note">Datos de ejemplo. El estado vive en la sesión: recarga para volver al inicio.</div>
+  <div class="note">Entorno de demostración con datos de ejemplo. Recarga la página para reiniciar.</div>
  </section>
  <div class="phone" id="phone">
-  <div class="status"><span>9:41</span><span>Hub · Entra ID</span></div>
+  <div class="status"><span>9:41</span><span>Visto · Entra ID</span></div>
   <div class="view" id="view"></div>
   <nav class="nav" id="nav"></nav>
  </div>
@@ -218,7 +214,7 @@ document.addEventListener('click',e=>{
   case 'okLote':{const ids=[...S.sel];ids.forEach(id=>R.find(x=>x.id===id).estado='en lote');S.sel.clear();S.sheet=null;S.toast={t:ids.length+' solicitudes se enviarán en 10 s',undo:true,ids};render();
    clearTimeout(undoT);undoT=setTimeout(()=>{ids.forEach(id=>{const x=R.find(y=>y.id===id);x.estado='aprobado';S.log.unshift({acc:'Aprobó (lote)',id,sis:x.sis,f:now(),u:'Felipe O.'})});S.toast={t:'Lote confirmado en Concur y SAP'};render();setTimeout(()=>{S.toast=null;render()},2500)},10000);break}
   case 'undo':clearTimeout(undoT);S.toast.ids.forEach(id=>R.find(x=>x.id===id).estado='pendiente');S.toast={t:'Lote cancelado; nada se envió'};render();setTimeout(()=>{S.toast=null;render()},2000);break;
-  case 'saveD':S.deleg={a:$('dA').value.split(' · ')[0],h:$('dH').value.split('-').reverse().join('-')};S.log.unshift({acc:'Delegó a '+S.deleg.a,id:'',sis:'Hub',f:now(),u:'Felipe O.'});render();break;
+  case 'saveD':S.deleg={a:$('dA').value.split(' · ')[0],h:$('dH').value.split('-').reverse().join('-')};S.log.unshift({acc:'Delegó a '+S.deleg.a,id:'',sis:'Visto',f:now(),u:'Felipe O.'});render();break;
   case 'endD':S.deleg=null;render();break;
  }
 });
